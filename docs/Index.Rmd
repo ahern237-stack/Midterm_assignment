@@ -28,7 +28,7 @@ map(wiki_tables, ~ list(rows = nrow(.x), cols = names(.x)[1:min(4, ncol(.x))]))
 
 Extracting Table 2 (77 community areas + citywide total row)
 
-```{r}
+```{r}  
 chi_comm_areas <- wiki_tables[[2]] %>%
   clean_names() %>%
   filter(!is.na(suppressWarnings(as.numeric(no)))) %>%
@@ -47,7 +47,7 @@ head(chi_comm_areas)
 
 West Town (community area 24) and the 5 most populated community areas
 
-```{r}
+
 chi_comm_areas %>%
   filter(no == 24)
 
@@ -56,4 +56,54 @@ chi_comm_areas %>%
   slice_head(n = 5)
 
 nrow(chi_comm_areas)
+```
+part 2: CSS selectors
+
+```{r}
+books_url <- "https://books.toscrape.com/"
+books_page <- read_html(books_url)
+
+
+book_cards <- books_page %>%
+  html_elements("article.product_pod")
+```
+Extracting title, price, availability, and star rating using CSS selectors
+```{r}
+books_df <- tibble(
+  # Full book title is stored in the 'title' attribute of the link inside <h3>
+  title = book_cards %>%
+    html_element("h3 a") %>%
+    html_attr("title"),
+```  
+Price converted to a numeric variable
+```{r}
+  price = book_cards %>%
+    html_element("p.price_color") %>%
+    html_text2() %>%
+    parse_number(),
+  availability = book_cards %>%
+    html_element("p.instock.availability") %>%
+    html_text2() %>%
+    str_squish(),
+  rating_word = book_cards %>%
+    html_element("p.star-rating") %>%
+    html_attr("class") %>%
+    str_remove("star-rating ") %>%
+    str_trim(),
+  star_rating = case_when(
+    rating_word == "One"   ~ 1,
+    rating_word == "Two"   ~ 2,
+    rating_word == "Three" ~ 3,
+    rating_word == "Four"  ~ 4,
+    rating_word == "Five"  ~ 5
+  )
+) %>%
+  select(title, price, availability, star_rating)
+
+nrow(books_df)
+head(books_df)
+
+write_csv(books_df, "books.csv")
+
+nrow(books_df)
 ```
