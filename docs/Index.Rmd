@@ -1,0 +1,28 @@
+---
+title: "PA 446 Midterm Exam"
+author: "Abigail Hernandez"
+date: "2026-10-18"
+output:
+  html_document:
+    theme: flatly
+    toc: true
+    toc_float: true
+---
+
+```{r}
+library(tidyverse)
+library(rvest)
+library(janitor)
+
+
+wiki_url <- "https://en.wikipedia.org/wiki/Community_areas_in_Chicago"
+wiki_page <- read_html(wiki_url)
+
+
+wiki_tables <- wiki_page %>%
+  html_elements("table") %>%
+  html_table()
+
+map(wiki_tables, ~ list(rows = nrow(.x), cols = names(.x)[1:min(4, ncol(.x))]))
+```
+
