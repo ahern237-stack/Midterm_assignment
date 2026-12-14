@@ -7,6 +7,8 @@ output:
     theme: flatly
     toc: true
     toc_float: true
+  pdf_document:
+    toc: true
 ---
 
 ```{r}
@@ -70,13 +72,9 @@ book_cards <- books_page %>%
 Extracting title, price, availability, and star rating using CSS selectors
 ```{r}
 books_df <- tibble(
-  # Full book title is stored in the 'title' attribute of the link inside <h3>
   title = book_cards %>%
     html_element("h3 a") %>%
     html_attr("title"),
-```  
-Price converted to a numeric variable
-```{r}
   price = book_cards %>%
     html_element("p.price_color") %>%
     html_text2() %>%
@@ -95,8 +93,7 @@ Price converted to a numeric variable
     rating_word == "Two"   ~ 2,
     rating_word == "Three" ~ 3,
     rating_word == "Four"  ~ 4,
-    rating_word == "Five"  ~ 5)
-) %>%
+    rating_word == "Five"  ~ 5)) %>%
   select(title, price, availability, star_rating)
 
 nrow(books_df)
