@@ -149,3 +149,61 @@ Question: In 2 to 3 sentences, say what this summary suggests about service need
 West Town and name one thing the data cannot tell you.
 
 This summary prvides some insight into the high volume requests from the West Town Neighborhood.Specifically, Graffiti Removal Request, Tree Trim Request, Yard Waste Pick-Up Request, Rodent Baiting/Rat Complaint andFinance Parking Code Enforcement Review are the top 5 complaints. What this data does not tell us is neighborhood issues that exist, but have not been submitted or reported by residents. It is imporant to consider that neighborhood issues might be actively present in the community, but are not being reflected in our current data.
+
+Part 4: Census API
+```{r}
+library(tidycensus)
+library(tidycensus)
+
+
+ohio_raw <- get_acs(
+  geography = "county",
+  state = "OH",
+  variables = c(
+    total_renters = "B25070_001",
+    severe_burden_n = "B25070_010",
+    med_hh_income = "B19013_001"
+  ),
+  year = 2024,
+  survey = "acs5",
+  output = "tidy"
+)
+```
+Step 3
+```{r}
+ohio_clean <- ohio_raw %>%
+  select(GEOID, NAME, variable, estimate) %>%
+  pivot_wider(
+    names_from = variable,
+    values_from = estimate
+  ) %>%
+  mutate(
+    severe_burden_rate = (severe_burden_n / total_renters) * 100
+  ) %>%
+  # Bonus: split NAME (e.g., "Cuyahoga County, Ohio") into separate county and state columns
+  separate(NAME, into = c("county", "state"), sep = ", ") %>%
+  arrange(desc(severe_burden_rate))
+```
+
+# Step 4 Mean and median severe_burden_rate 
+```{r}
+ohio_summary_stats <- ohio_clean %>%
+  summarize(
+    n_counties = n(),
+    mean_rate = mean(severe_burden_rate, na.rm = TRUE),
+    median_rate = median(severe_burden_rate, na.rm = TRUE)
+  )
+
+print(ohio_summary_stats)
+```
+Step 4 Top 5 highest and bottom 5 lowest severe rent burden counties
+```{r}
+top_5_ohio <- ohio_clean %>%
+  slice_head(n = 5)
+
+bottom_5_ohio <- ohio_clean %>%
+  slice_tail(n = 5)
+
+print(top_5_ohio)
+print(bottom_5_ohio)
+```
