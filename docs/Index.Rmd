@@ -95,8 +95,7 @@ Price converted to a numeric variable
     rating_word == "Two"   ~ 2,
     rating_word == "Three" ~ 3,
     rating_word == "Four"  ~ 4,
-    rating_word == "Five"  ~ 5
-  )
+    rating_word == "Five"  ~ 5)
 ) %>%
   select(title, price, availability, star_rating)
 
@@ -180,7 +179,6 @@ ohio_clean <- ohio_raw %>%
   mutate(
     severe_burden_rate = (severe_burden_n / total_renters) * 100
   ) %>%
-  # Bonus: split NAME (e.g., "Cuyahoga County, Ohio") into separate county and state columns
   separate(NAME, into = c("county", "state"), sep = ", ") %>%
   arrange(desc(severe_burden_rate))
 ```
@@ -207,3 +205,29 @@ bottom_5_ohio <- ohio_clean %>%
 print(top_5_ohio)
 print(bottom_5_ohio)
 ```
+1. What relationship do you see between income and severe rent burden in Ohio, and what might explain it? 
+
+The data showed that in Ohio counties obtained from census data, housholds with a higher median income generally corresponded with a lower severe rent burden. At the county level, lower income counties had higher rate of housholds that struggled with the housing costs.It is important to consider that income burdens still exist in higher earning counties on the basis that rent in those areas is higher.
+
+2. What are two limitations of using county-level ACS estimates to decide where to target rental assistance? 
+
+One of the main limtations of using ACS estimates to decide target assistance is that our data is at the county level. By using county averages, small pockets within a county can be overlooked. In some cities, even block to block hopushld income drastically differs. Further information on the housing cost and affordability of ohio residents at the block level can be helpful.
+
+Part 5: Civic Data Ethics
+
+1. Identify one privacy risk, then explain how you would apply one de-identification technique before publishing.
+
+De-identification is essential in order to protect the privacy and safety of residents. exposing where residents that have made complaints live, specially on github, can result in a variety of issues. one of the mst common concerns might be backlash from neighbors or other community members. A dataset that includes specific coordinates, allows people to trace reports and possibly idetify the reporter. When working with a dataset that requires to de-identify someone, I would use spatial aggregation (jittering) in order to still retain the important information without posiing risk to the residents. In our own research, we were able to avoid this by focusing on census tracts and county level data rather than specific self-reporting that noted someones address.
+
+2. Explain how this could mislead a city manager who assigns repair crews by request counts, and describe one way to check for or reduce that bias.
+
+311 data captures where people report problems, which sometimes does not correspond where the problem actually is. This slight difference in the interpretation and the reporting can result in issues for city managers that have to coordinate where to dispatch city crews to. It is important  to improve self-reporting practices in order to encourage residents that live in those neighborhoods to report local concerns. This can be done by tackling different barriers to reporting such as distrust, language and technology. A city campaign that allows residents to submit reports in ways that do not require a phone, like kiosk at a local library, can improve reporting representation. Already, effortsd are being made to reduce this bias with the 311 app that can be navigated using different accessibility tools.
+
+3. Explain whether the scraping you did in Part II was appropriate. Then describe one civic data situation where you should not scrape without further review.
+
+The web scraping I did in part 2 was appropriate because it was used for educational porposes and does not pose significant impact on city or policy decisions. Specifically, Wikepedia as a source must be cross-referencd with other verified data in ordr to ensure that it is current and truthful. Future web scraping, specially with government websites must follow privacy policie and be accessed with the correct APi keys in order to ensure data integrity.
+
+AI Use Statement: 
+Google Gemini was used to troubleshoot R errors. Errors were cross-referenced to class materials as well.
+
+
