@@ -1,5 +1,5 @@
 ---
-title: "PA 446 Midterm Exam"
+title: "Midterm Exam"
 author: "Abigail Hernandez"
 date: "2026-10-18"
 output:
