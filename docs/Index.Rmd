@@ -107,4 +107,45 @@ write_csv(books_df, "books.csv")
 
 nrow(books_df)
 ```
-#Commit to replicate request pull
+Request pull of 1,000 most recent West Town 311 requests from 2026
+```{r}
+library(httr)
+library(jsonlite)
+
+
+chi_311_url <- "https://data.cityofchicago.org/resource/v6vf-nfxy.json"
+
+res_311 <- GET(
+  url = chi_311_url,
+  query = list(
+    community_area = "24",
+    `$where` = "created_date >= '2026-01-01T00:00:00'",
+    `$order` = "created_date DESC",
+    `$limit` = 1000))
+    
+stop_for_status(res_311)
+
+df_311 <- fromJSON(content(res_311, as = "text", encoding = "UTF-8"), flatten = TRUE)
+
+nrow(df_311)
+names(df_311)
+```
+Top 10 most common service request types in West Town
+```{r}
+top_10_sr <- df_311 %>%
+  count(sr_type, sort = TRUE, name = "n_requests") %>%
+  slice_head(n = 10)
+
+print(top_10_sr)
+
+top_5_types <- top_10_sr %>%
+  slice_head(n = 5) %>%
+  pull(sr_type)
+  
+print(top_5_types)
+```
+
+Question: In 2 to 3 sentences, say what this summary suggests about service needs in
+West Town and name one thing the data cannot tell you.
+
+This summary prvides some insight into the high volume requests from the West Town Neighborhood.Specifically, Graffiti Removal Request, Tree Trim Request, Yard Waste Pick-Up Request, Rodent Baiting/Rat Complaint andFinance Parking Code Enforcement Review are the top 5 complaints. What this data does not tell us is neighborhood issues that exist, but have not been submitted or reported by residents. It is imporant to consider that neighborhood issues might be actively present in the community, but are not being reflected in our current data.
